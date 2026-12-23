@@ -18,35 +18,21 @@ export class LoginComponent {
   private dashboardService = inject(DashboardService);
   private cdr = inject(ChangeDetectorRef);
 
-  selectedRole: UserRole = 'admin';
+  readonly isAdminAccess = this.router.url.split('?')[0] === '/acceso-interno-brigada';
+  selectedRole: UserRole = this.isAdminAccess ? 'admin' : 'usuario';
   isSubmitted = false;
   loginError: string | null = null;
   isLoading = false;
 
   loginForm: FormGroup = this.fb.group({
-    username: ['admin', [Validators.required, Validators.minLength(3), noWhitespaceValidator()]],
-    password: ['admin123', [Validators.required, Validators.minLength(4)]],
+    username: [this.isAdminAccess ? 'admin' : 'huesped@brigada.com', [Validators.required, Validators.minLength(3), noWhitespaceValidator()]],
+    password: [this.isAdminAccess ? 'admin123' : 'user123', [Validators.required, Validators.minLength(4)]],
     rememberMe: [false]
   });
 
   // Getter para acceso rápido a controles desde el template
   get f() {
     return this.loginForm.controls;
-  }
-
-  selectRole(role: UserRole): void {
-    this.selectedRole = role;
-    if (role === 'admin') {
-      this.loginForm.patchValue({
-        username: 'admin',
-        password: 'admin123'
-      });
-    } else {
-      this.loginForm.patchValue({
-        username: 'huesped@brigada.com',
-        password: 'user123'
-      });
-    }
   }
 
   onSubmit(): void {
